@@ -143,7 +143,7 @@ pipeline {
                     curl --fail --silent --show-error \
                          --retry 15 \
                          --retry-delay 5 \
-                         --retry-connrefused \
+                         --retry-connrefused --retry-all-errors \
                          --max-time 10 \
                          http://127.0.0.1:8080/entreprise/all
                     echo
