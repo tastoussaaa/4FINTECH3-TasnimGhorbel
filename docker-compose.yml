@@ -1,3 +1,4 @@
+name: devops-appgestiondesprojets
 services:
   mysql:
     image: mysql:8.0
@@ -20,7 +21,7 @@ services:
       start_period: 30s
 
   backend:
-    image: tastoussaaa/tasnimghorbel-4fintech3-gestionprojets:1.0.0
+    image: tastoussaaa/tasnimghorbel-4fintech3-gestionprojets:${IMAGE_TAG:-1.0.0}
     container_name: devops-backend
     restart: unless-stopped
     ports:

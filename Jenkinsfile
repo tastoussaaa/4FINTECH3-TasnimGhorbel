@@ -9,6 +9,8 @@ pipeline {
 
     environment {
         MAVEN_OPTS = '-Xmx384m'
+        DOCKER_IMAGE = 'tastoussaaa/tasnimghorbel-4fintech3-gestionprojets'
+        IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
 
     stages {
@@ -89,14 +91,73 @@ pipeline {
                                  fingerprint: true
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                    docker build -t "$DOCKER_IMAGE:$IMAGE_TAG" ./backend
+                '''
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+                        printf '%s' "$DOCKER_TOKEN" | \
+                            docker login -u "$DOCKER_USER" --password-stdin
+
+                        docker push "$DOCKER_IMAGE:$IMAGE_TAG"
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'mysql-password',
+                           variable: 'DB_PASSWORD')
+                ]) {
+                    sh '''
+                        docker compose config --quiet
+                        docker compose up -d --pull never
+                    '''
+                }
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                    curl --fail --silent --show-error \
+                         --retry 15 \
+                         --retry-delay 5 \
+                         --retry-connrefused \
+                         --max-time 10 \
+                         http://127.0.0.1:8080/entreprise/all
+                    echo
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline CI completed successfully!'
+            echo 'Pipeline CI/CD completed successfully!'
         }
         failure {
-            echo 'Pipeline CI failed!'
+            echo 'Pipeline CI/CD failed!'
         }
         always {
             echo 'Pipeline execution finished.'
