@@ -5,25 +5,6 @@
 
 **Projet académique | ESPRIT | 4FINTECH3**
 
-![Build](https://img.shields.io/badge/Build%20%2319-SUCCESS-brightgreen)
-![Quality Gate](https://img.shields.io/badge/Quality%20Gate-Passed-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-71%20passed-brightgreen)
-![Coverage](https://img.shields.io/badge/Coverage-98.8%25-brightgreen)
-![npm audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-brightgreen)
-
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?logo=springboot)
-![Angular](https://img.shields.io/badge/Angular-22.3.4-DD0031?logo=angular)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql)
-![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins)
-![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes)
-![SonarQube](https://img.shields.io/badge/SonarQube-Code%20Quality-4E9BCD?logo=sonarqube)
-![Prometheus](https://img.shields.io/badge/Prometheus-Monitoring-E6522C?logo=prometheus)
-![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800?logo=grafana)
-
-**Réalisé par Tasnim Ghorbel**
-
 </div>
 
 ---
