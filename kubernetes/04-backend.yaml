@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: tastoussaaa/tasnimghorbel-4fintech3-gestionprojets:build-11
+          image: tastoussaaa/tasnimghorbel-4fintech3-gestionprojets:build-18
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

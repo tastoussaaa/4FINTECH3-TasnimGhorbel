@@ -23,9 +23,9 @@ minikube start --driver=docker --cpus=3 --memory=3072
 
 ## Load application images
 
-minikube image load tastoussaaa/tasnimghorbel-4fintech3-gestionprojets:build-11
+minikube image load tastoussaaa/tasnimghorbel-4fintech3-gestionprojets:build-18
 
-minikube image load tastoussaaa/tasnimghorbel-4fintech3-frontend:build-11
+minikube image load tastoussaaa/tasnimghorbel-4fintech3-frontend:build-18
 
 The private images must first be available in the local Docker Engine.
 
