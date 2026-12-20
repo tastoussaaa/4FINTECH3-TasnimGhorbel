@@ -1,6 +1,9 @@
 package tn.esprit.backend.controller;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.backend.dto.*;
 import tn.esprit.backend.entity.*;
 import tn.esprit.backend.service.*;
 import java.util.List;
@@ -18,20 +21,69 @@ class ProjetControllerTest {
 
     @Test
     void addProjetShouldDelegateToService() {
-        Projet item = mock(Projet.class);
-        when(service.addProjet(item)).thenReturn(item);
+        ProjetDTO dto = new ProjetDTO(99L, "Digital Banking");
 
-        assertSame(item, controller.addProjet(item));
-        verify(service).addProjet(item);
+        when(service.addProjet(any(Projet.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Projet result = controller.addProjet(dto);
+
+        ArgumentCaptor<Projet> captor =
+            ArgumentCaptor.forClass(Projet.class);
+
+        verify(service).addProjet(captor.capture());
+
+        Projet entity = captor.getValue();
+
+        assertSame(entity, result);
+        assertNull(entity.getId());
+        assertEquals("Digital Banking", entity.getSujet());
     }
 
     @Test
     void updateProjetShouldDelegateToService() {
-        Projet item = mock(Projet.class);
-        when(service.updateProjet(item)).thenReturn(item);
+        ProjetDTO dto = new ProjetDTO(1L, "Digital Banking");
 
-        assertSame(item, controller.updateProjet(item));
-        verify(service).updateProjet(item);
+        Projet entity = new Projet();
+        entity.setId(1L);
+
+        when(service.getProjetById(1L)).thenReturn(entity);
+        when(service.updateProjet(entity)).thenReturn(entity);
+
+        assertSame(entity, controller.updateProjet(dto));
+
+        assertEquals(1L, entity.getId());
+        assertEquals("Digital Banking", entity.getSujet());
+
+        verify(service).updateProjet(entity);
+    }
+
+    @Test
+    void updateWithoutIdShouldBeRejected() {
+        ProjetDTO dto = new ProjetDTO(null, "Digital Banking");
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> controller.updateProjet(dto)
+        );
+
+        assertEquals(400, exception.getStatusCode().value());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void updateUnknownEntityShouldBeRejected() {
+        ProjetDTO dto = new ProjetDTO(99L, "Digital Banking");
+
+        when(service.getProjetById(99L)).thenReturn(null);
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> controller.updateProjet(dto)
+        );
+
+        assertEquals(404, exception.getStatusCode().value());
+        verify(service, never()).updateProjet(any());
     }
 
     @Test

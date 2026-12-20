@@ -1,6 +1,9 @@
 package tn.esprit.backend.controller;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.backend.dto.*;
 import tn.esprit.backend.entity.*;
 import tn.esprit.backend.service.*;
 import java.util.List;
@@ -18,20 +21,71 @@ class EntrepriseControllerTest {
 
     @Test
     void addEntrepriseShouldDelegateToService() {
-        Entreprise item = mock(Entreprise.class);
-        when(service.addEntreprise(item)).thenReturn(item);
+        EntrepriseDTO dto = new EntrepriseDTO(99L, "FinTech", "Tunis");
 
-        assertSame(item, controller.addEntreprise(item));
-        verify(service).addEntreprise(item);
+        when(service.addEntreprise(any(Entreprise.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Entreprise result = controller.addEntreprise(dto);
+
+        ArgumentCaptor<Entreprise> captor =
+            ArgumentCaptor.forClass(Entreprise.class);
+
+        verify(service).addEntreprise(captor.capture());
+
+        Entreprise entity = captor.getValue();
+
+        assertSame(entity, result);
+        assertNull(entity.getId());
+        assertEquals("FinTech", entity.getNom());
+        assertEquals("Tunis", entity.getAdresse());
     }
 
     @Test
     void updateEntrepriseShouldDelegateToService() {
-        Entreprise item = mock(Entreprise.class);
-        when(service.updateEntreprise(item)).thenReturn(item);
+        EntrepriseDTO dto = new EntrepriseDTO(1L, "FinTech", "Tunis");
 
-        assertSame(item, controller.updateEntreprise(item));
-        verify(service).updateEntreprise(item);
+        Entreprise entity = new Entreprise();
+        entity.setId(1L);
+
+        when(service.getEntrepriseById(1L)).thenReturn(entity);
+        when(service.updateEntreprise(entity)).thenReturn(entity);
+
+        assertSame(entity, controller.updateEntreprise(dto));
+
+        assertEquals(1L, entity.getId());
+        assertEquals("FinTech", entity.getNom());
+        assertEquals("Tunis", entity.getAdresse());
+
+        verify(service).updateEntreprise(entity);
+    }
+
+    @Test
+    void updateWithoutIdShouldBeRejected() {
+        EntrepriseDTO dto = new EntrepriseDTO(null, "FinTech", "Tunis");
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> controller.updateEntreprise(dto)
+        );
+
+        assertEquals(400, exception.getStatusCode().value());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void updateUnknownEntityShouldBeRejected() {
+        EntrepriseDTO dto = new EntrepriseDTO(99L, "FinTech", "Tunis");
+
+        when(service.getEntrepriseById(99L)).thenReturn(null);
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> controller.updateEntreprise(dto)
+        );
+
+        assertEquals(404, exception.getStatusCode().value());
+        verify(service, never()).updateEntreprise(any());
     }
 
     @Test
