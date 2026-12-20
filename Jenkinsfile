@@ -3,7 +3,6 @@ pipeline {
 
     triggers {
         githubPush()
-        pollSCM("H/5 * * * *")
     }
 
     options {
