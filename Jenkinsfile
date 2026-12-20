@@ -156,6 +156,7 @@ pipeline {
         }
     }
 
+
     post {
         success {
             echo 'Pipeline CI/CD completed successfully!'
@@ -165,6 +166,28 @@ pipeline {
         }
         always {
             echo 'Pipeline execution finished.'
+            script {
+                try {
+                    emailext(
+                        to: '$DEFAULT_RECIPIENTS',
+                        subject: "CI/CD - ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+                        mimeType: 'text/html',
+                        body: """
+                        <h2>Jenkins CI/CD Notification</h2>
+                        <p><b>Project:</b> ${env.JOB_NAME}</p>
+                        <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
+                        <p><b>Status:</b> ${currentBuild.currentResult}</p>
+                        <p><b>Duration:</b> ${currentBuild.durationString}</p>
+                        <p><a href="${env.BUILD_URL}">View Jenkins Build</a></p>
+                        <hr>
+                        <p>Automated DevOps notification</p>
+                        <p>Tasnim Ghorbel - 4FINTECH3</p>
+                        """
+                    )
+                } catch (Exception e) {
+                    echo "Email notification error: ${e.message}"
+                }
+            }
         }
     }
 }
