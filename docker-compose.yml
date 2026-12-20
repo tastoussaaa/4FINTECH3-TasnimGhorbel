@@ -37,6 +37,18 @@ services:
     networks:
       - devops-network
 
+
+  frontend:
+    image: tastoussaaa/tasnimghorbel-4fintech3-frontend:${FRONTEND_TAG:-1.0.0}
+    container_name: devops-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - devops-network
+
 volumes:
   mysql-data:
     external: true
